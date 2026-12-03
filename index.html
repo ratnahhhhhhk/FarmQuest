@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FarmQuest Digital (Prototipe)</title>
+<style>
+:root{--bg:#f6f3ea;--fg:#1d2b2a;--cd:#fff;--ac:#e8832a;--ln:#d9d2bf;--mu:#6b756f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16201f;--fg:#eef2ee;--cd:#1f2c2b;--ln:#34443f;--mu:#9fb0a8}}
+:root[data-theme="dark"]{--bg:#16201f;--fg:#eef2ee;--cd:#1f2c2b;--ln:#34443f;--mu:#9fb0a8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:1.3rem;margin:.2rem 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:.5rem .9rem;cursor:pointer}
+button.g{background:var(--cd);color:var(--fg);border:1px solid var(--ln)}
+button:disabled{opacity:.45}
+input,select,textarea{background:var(--cd);border:1px solid var(--ln);border-radius:6px;padding:.35rem .5rem;width:100%;box-sizing:border-box}
+.mu{color:var(--mu);font-size:.9rem}
+#bd{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px;aspect-ratio:1;margin:8px 0}
+.c{background:var(--cd);border:2px solid var(--ln);border-radius:5px;font-size:clamp(7px,1.9vw,12px);line-height:1.15;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.c b{font-size:1.5em}.c.q{background:#cfe0f5;color:#14304f}.c.k{background:#fbe3a8;color:#4a3500}.c.s{background:#c9ecd0;color:#123}.c.l{background:#e6d0d0;color:#411}
+.pn{display:flex;gap:2px;position:absolute;bottom:1px}.pn i{width:.9em;height:.9em;border-radius:50%;border:1px solid #fff}
+#ct{grid-area:2/2/8/8;background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:auto;font-size:clamp(11px,2.4vw,15px)}
+#lg{flex:1;color:var(--mu);overflow:auto}
+.pl{display:flex;flex-wrap:wrap;gap:6px}.pl div{flex:1 1 150px;background:var(--cd);border:1px solid var(--ln);border-left-width:6px;border-radius:6px;padding:6px 8px;font-size:.9rem}
+dialog{background:var(--cd);color:var(--fg);border:1px solid var(--ln);border-radius:12px;width:min(92vw,560px);max-height:88vh}
+.bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.rw{display:grid;grid-template-columns:70px 1fr 1fr 34px;gap:6px;margin:6px 0;align-items:start}
+@media(max-width:480px){.rw{grid-template-columns:60px 1fr 34px}.rw input{grid-column:2/4}}
+.dd{display:inline-block;font-size:2.6em;line-height:1;background:#fff;color:#111;border-radius:.14em;padding:0 .04em;margin:0 4px;box-shadow:0 1px 3px #0006}.dd.r{animation:sp .35s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.ar{display:grid;grid-template-columns:1fr 54px 1.3fr 76px;gap:6px;align-items:center;margin:4px 0}.ar img{height:28px;vertical-align:middle}.ar2{display:grid;grid-template-columns:1fr 110px;gap:6px;margin:4px 0}.ar2 select{font-size:1.2rem}
+</style></head><body><div class="w">
+<h1>🐄 FarmQuest Digital <span class="mu">prototipe</span></h1>
+<div id="mp" class="mu"></div>
+<div id="setup">
+ <p>Permainan papan edukasi: kelola modal, beli peternakan, dan jawab kartu tantangan.</p>
+ <p><label>Jumlah pemain <select id="np"><option>2</option><option>3</option><option>4</option></select></label></p><p class="mu">Tulis nama dan pilih avatar masing-masing pemain:</p><div id="pr"></div>
+ <p><label>Jumlah putaran (permainan selesai saat ada yang melewati START sebanyak ini) <select id="lp"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></p>
+ <div class="bt" style="justify-content:flex-start"><button id="go">Mulai bermain</button><button class="g" id="gu">Guru: atur soal</button></div>
+</div>
+<div id="game" hidden><div id="bd"></div><div class="pl" id="pl"></div><p class="mu">Kartu tantangan dinilai oleh guru atau teman yang bertugas sebagai bank.</p><button class="g" id="rs">Kembali ke menu</button></div>
+<dialog id="dlg"></dialog><dialog id="ed"></dialog>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),fm=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const T=[["Kucing","🐱",5,10,3,5,10],["Kambing","🐐",25,50,15,25,10],["Kuda","🐴",60,120,30,60,10],["Ayam","🐔",9,18,5,9,10],["Bebek","🦆",12,24,6,12,10],["Kerbau","🐃",65,130,35,65,40],["Anjing","🐕",30,60,15,30,10],["Babi hutan","🐗",18,36,10,18,10],["Domba","🐑",25,50,15,25,10],["Sapi","🐄",45,90,25,45,10],["Babi putih","🐖",20,40,10,20,10],["Musang","🦡",50,100,25,50,10],["Ikan","🐟",15,30,8,15,10],["Kepiting","🦀",20,40,10,20,10],["Kakatua","🦜",15,30,8,15,10]].map(a=>({n:a[0],e:a[1],n0:a[0],e0:a[1],img:"",b:[a[2]*1e3,a[3]*1e3],r:[a[4]*1e3,a[5]*1e3],w:a[6]*1e3}));
+const L="S,T0,Q,T1,K,T2,T3,Q,T4,T5,K,T6,Q,L,T7,T8,K,T9,Q,T10,T11,K,T12,Q,T13,Q,T14,Q".split(",");
+const KJ=[["Hasil ternakmu meningkat! Terima Rp15.000 dari bank untuk setiap peternakan.","farm",15e3],["Penyakit sampar! Bayar Rp10.000 ke bank untuk setiap peternakan.","farm",-1e4],["Subsidi perawatan ternak: terima Rp20.000.","m",2e4],["Peternakanmu kebakaran! Bayar renovasi Rp40.000.","m",-4e4],["Harga pakan naik! Bayar Rp10.000.","m",-1e4],["Ternakmu kekurangan gizi. Bayar pakan khusus Rp35.000.","m",-35e3],["Terima Rp50.000 dari bank untuk membeli pakan.","m",5e4],["Hasil produk ternak melimpah! Terima Rp10.000 dari setiap pemain.","each",1e4],["Kekeringan! Bayar biaya perawatan semua peternakanmu.","rawat",0],["Ternakmu disewa untuk lomba: terima Rp30.000.","m",3e4]];
+const DEF={mapel:"Matematika (konteks peternakan)",soal:[
+{level:5,q:"Pak Semi memiliki 150 ekor sapi dan 40% di antaranya sapi perah. Berapa sapi perahnya? Jika ia menjual 25% sapi perahnya, berapa yang tersisa?",a:"60 ekor; sisa 45 ekor"},
+{level:3,q:"Harga 5 kg pakan ayam Rp50.000. Jika dibutuhkan 25 kg, berapa total biaya? Jika mendapat diskon 10%, berapa harga akhirnya?",a:"Rp250.000; setelah diskon Rp225.000"},
+{level:4,q:"Total hewan Pak Anis (ayam dan kambing) 40 ekor, jumlah kaki seluruhnya 112. Berapa ekor ayam dan kambing?",a:"24 ayam dan 16 kambing"},
+{level:2,q:"Rasio kerbau jantan dan betina 1:3. Jika total kerbau 100, berapa jantan dan betina?",a:"25 jantan dan 75 betina"},
+{level:1,q:"Pak Agus punya 20 bebek betina. Tiap bebek bertelur 2 butir per hari. Berapa telur dalam 1 minggu?",a:"280 butir"},
+{level:1,q:"Pak Andre memiliki 3 kambing dan 7 burung (semua normal). Berapa jumlah kaki semua hewannya?",a:"26 kaki"},
+{level:2,q:"Jumlah kuda dan bebek 180, jumlah kaki semuanya 410. Berapa kuda dan bebek?",a:"25 kuda dan 155 bebek"},
+{level:3,q:"Seekor domba berjalan ke padang rumput sejauh 2,5 km dengan kecepatan 4 km/jam. Berapa waktu tempuhnya?",a:"0,625 jam = 37,5 menit"},
+{level:4,q:"Populasi sapi bertambah 6% per tahun (majemuk). Jika sekarang 150 ekor, berapa jumlahnya setelah 5 tahun (dibulatkan)?",a:"≈ 201 ekor"},
+{level:5,q:"Lahan 200 m² dibagi menjadi kandang babi berukuran 5 m × 4 m. Berapa kandang yang dapat dibuat? Jika tiap kandang berisi 6 ekor, berapa total babi?",a:"10 kandang; 60 ekor"},
+{level:3,q:"Seorang peternak di Moa memiliki 10 sapi dan 20 kambing. Sapi butuh 5 kg pakan per hari, kambing 2 kg. Berapa kg pakan per hari?",a:"90 kg"},
+{level:5,q:"Total hewan Pak Budi (ayam dan kambing) 80 ekor. Jumlah kambing 3 kali lebih sedikit daripada ayam. Berapa ayam dan kambingnya?",a:"60 ayam dan 20 kambing"}]};
+let bank=load(),G=null,AR={t:[],p:[]};const F="⚀⚁⚂⚃⚄⚅";
+function applyArt(){T.forEach((t,k)=>{const a=(bank.art&&bank.art.t&&bank.art.t[k])||{};t.n=a.n||t.n0;t.e=a.e||t.e0;t.img=a.img||""})}
+const ico=t=>t.img?`<img src="${t.img}" alt="" style="width:1.7em;height:1.7em;object-fit:contain">`:t.e;
+function pawn(e,j){const a=(G&&G.p[j]&&G.p[j].av)||{};if(a.img){e.style.cssText=`background:url(${a.img}) center/cover;width:1.6em;height:1.6em;border-radius:50%;border:2px solid ${COL[j]}`}else if(a.e){e.textContent=a.e;e.style.cssText="background:none;border:0;width:auto;height:auto;font-size:1.5em;font-style:normal;line-height:1"}else e.style.background=COL[j]}
+function rz(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,128/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/png"))};im.src=r.result};r.readAsDataURL(f)}
+applyArt();
+function load(){try{const s=localStorage.getItem("fq1");if(s){const b=JSON.parse(s);if(b&&Array.isArray(b.soal))return b}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem("fq1",JSON.stringify(bank))}catch(e){}}
+function head(){$("#mp").textContent="Mata pelajaran: "+bank.mapel+" · "+bank.soal.length+" soal"}
+head();
+const COL=["#d64545","#2f7dd1","#2a9d5c","#9b59b6"];
+function ask(h,b){return new Promise(r=>{const d=$("#dlg");d.oncancel=e=>e.preventDefault();d.innerHTML=h+'<div class="bt">'+b.map((x,i)=>`<button data-i="${i}">${x}</button>`).join("")+"</div>";d.querySelectorAll("button").forEach(x=>x.onclick=()=>{d.close();r(+x.dataset.i)});d.showModal()})}
+function quiz(q){return new Promise(r=>{const d=$("#dlg");let t=q.level<=3?180:300;d.oncancel=e=>e.preventDefault();d.innerHTML=`<b>❓ Kartu Tantangan ${"★".repeat(q.level)}</b><p>${esc(q.q)}</p><p id="tm" class="mu"></p><p id="kk" hidden><b>Kunci:</b> ${esc(q.a)}</p><div class="bt"><button class="g" id="k1">Lihat kunci</button><button id="k2">Benar (+Rp20.000)</button><button class="g" id="k3">Salah (−Rp20.000)</button></div>`;
+const tick=()=>{$("#tm").textContent="⏱ "+Math.floor(Math.max(t,0)/60)+":"+String(Math.max(t,0)%60).padStart(2,"0")+(t<=0?" – waktu habis":"")};tick();const iv=setInterval(()=>{t--;tick()},1000);
+const end=v=>{clearInterval(iv);d.close();r(v)};$("#k1").onclick=()=>{$("#kk").hidden=false};$("#k2").onclick=()=>end(true);$("#k3").onclick=()=>end(false);d.showModal()})}
+const cnt=p=>Object.keys(p.f).length,alive=()=>G.p.filter(x=>!x.out),cur=()=>G.p[G.t];
+const aset=p=>p.m+Object.entries(p.f).reduce((s,[i,l])=>{const t=T[+L[i].slice(1)];return s+t.b[0]+(l?t.b[1]:0)},0);
+function log(m){G.lg.unshift(m);G.lg=G.lg.slice(0,6)}
+function pay(p,n,to){p.m-=n;if(to)to.m+=n;if(p.m<0){p.out=true;for(const i in p.f)delete G.own[i];p.f={};p.m=0;log("💥 "+p.n+" bangkrut dan keluar dari permainan.")}}
+function xy(i){return i<8?[0,i]:i<15?[i-7,7]:i<22?[7,6-(i-15)]:[6-(i-22),0]}
+function render(){const bd=$("#bd");bd.innerHTML="";L.forEach((c,i)=>{const [r,k]=xy(i),d=document.createElement("div");d.className="c "+(c[0]=="T"?"":c[0].toLowerCase());d.style.gridRow=r+1;d.style.gridColumn=k+1;
+if(c[0]=="T"){const t=T[+c.slice(1)],o=G.own[i];d.innerHTML=`<b>${ico(t)}</b>${esc(t.n)}<br>${t.b[0]/1e3}rb${o?(o.f[i]?" 🔴":" 🟢"):""}`;if(o)d.style.borderColor=COL[G.p.indexOf(o)]}
+else d.innerHTML=c=="S"?"<b>🏁</b>START":c=="Q"?"<b>❓</b>":c=="K"?"<b>⭐</b>":"<b>⏸</b>Lewat giliran";
+const pn=document.createElement("div");pn.className="pn";G.p.forEach((p,j)=>{if(!p.out&&p.pos==i){const e=document.createElement("i");pawn(e,j);pn.appendChild(e)}});d.appendChild(pn);bd.appendChild(d)});
+const c=document.createElement("div");c.id="ct";const p=cur();c.innerHTML=`<b style="color:${COL[G.t]}">Giliran: ${av(p)} ${esc(p.n)}</b><div><span class="dd" id="d1">${F[G.d[0]-1]}</span><span class="dd" id="d2">${F[G.d[1]-1]}</span></div><div>${G.dice||"Lempar dadu untuk bergerak"}</div><button id="rl">Lempar dadu</button><div id="lg">${G.lg.map(esc).join("<br>")}</div>`;bd.appendChild(c);$("#rl").onclick=roll;
+$("#pl").innerHTML=G.p.map((p,j)=>`<div style="border-left-color:${COL[j]};${p.out?"opacity:.4":""}"><b>${av(p)} ${esc(p.n)}</b>${p.out?" (bangkrut)":""}<br>Uang ${fm(p.m)}<br>Ladang ${p.lad} · Kandang ${cnt(p)}<br>Aset ${fm(aset(p))} · Putaran ${p.lap}/${G.laps}</div>`).join("")}
+async function roll(){$("#rl").disabled=true;const p=cur(),a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),e1=$("#d1"),e2=$("#d2");e1.classList.add("r");e2.classList.add("r");for(let n=0;n<12;n++){e1.textContent=F[Math.floor(Math.random()*6)];e2.textContent=F[Math.floor(Math.random()*6)];await new Promise(r=>setTimeout(r,80))}e1.classList.remove("r");e2.classList.remove("r");G.d=[a,b];G.dice=`${a} + ${b} = ${a+b}`;log(`${p.n} melempar ${a}+${b}.`);const tot=p.pos+a+b;if(tot>28){p.lap++;p.lad=2;log(`${p.n} melewati START: 2 kartu ladang baru.`)}p.pos=tot%28;render();await land(p);G.lap=G.p.some(x=>x.lap>=G.laps);if(G.lap||alive().length<2)return finish();do{G.t=(G.t+1)%G.p.length}while(cur().out||(cur().skip&&(cur().skip=false,log(cur().n+" melewatkan giliran."),true)));G.dice="";render()}
+async function land(p){const i=p.pos,c=L[i];if(c[0]=="T"){const t=T[+c.slice(1)],o=G.own[i],h=`<b>${ico(t)} Peternakan ${esc(t.n)}</b>`;
+if(!o){if(cnt(p)>=3*p.lad)await ask(h+`<p>Kartu ladangmu (${p.lad}) tidak cukup. Satu kartu ladang untuk maksimal 3 kandang.</p>`,["OK"]);
+else if(p.m<t.b[0])await ask(h+`<p>Uangmu tidak cukup untuk membeli (${fm(t.b[0])}).</p>`,["OK"]);
+else if(!await ask(h+`<p>Beli peternakan sederhana seharga ${fm(t.b[0])}? Sewa jika dikunjungi: ${fm(t.r[0])}.</p>`,["Beli","Lewati"])){p.m-=t.b[0];G.own[i]=p;p.f[i]=0;log(`${p.n} membeli peternakan ${t.n}.`)}}
+else if(o==p){if(!p.f[i]&&p.m>=t.b[1]&&!await ask(h+`<p>Kembangkan menjadi peternakan modern seharga ${fm(t.b[1])}? Sewa naik menjadi ${fm(t.r[1])}.</p>`,["Kembangkan","Lewati"])){p.m-=t.b[1];p.f[i]=1;log(`${p.n} memodernkan peternakan ${t.n}.`)}}
+else{const r=t.r[o.f[i]];await ask(h+`<p>Milik ${esc(o.n)}. ${esc(p.n)} membayar sewa ${fm(r)}.</p>`,["OK"]);pay(p,r,o);log(`${p.n} bayar sewa ${fm(r)} ke ${o.n}.`)}}
+else if(c=="Q"){if(!bank.soal.length){await ask("<p>Belum ada soal. Guru dapat menambahkannya.</p>",["OK"])}else{if(!G.deck.length)G.deck=bank.soal.map((_,k)=>k).sort(()=>Math.random()-.5);const q=bank.soal[G.deck.pop()];if(await quiz(q)){p.m+=2e4;log(p.n+" menjawab benar: +Rp20.000.")}else{pay(p,2e4);log(p.n+" salah: −Rp20.000.")}}}
+else if(c=="K"){const k=KJ[Math.floor(Math.random()*KJ.length)];await ask(`<b>⭐ Kartu Kejutan</b><p>${k[0]}</p>`,["OK"]);if(k[1]=="m"){k[2]>0?p.m+=k[2]:pay(p,-k[2])}else if(k[1]=="farm"){const v=k[2]*cnt(p);v>0?p.m+=v:pay(p,-v)}else if(k[1]=="each"){alive().forEach(o=>{if(o!=p)pay(o,k[2],p)})}else{pay(p,Object.keys(p.f).reduce((s,i)=>s+T[+L[i].slice(1)].w,0))}log(`${p.n}: kartu kejutan.`)}
+else if(c=="L"){p.skip=true;log(p.n+" akan melewatkan giliran berikutnya.")}
+render()}
+async function finish(){render();const r=[...G.p].sort((a,b)=>aset(b)-aset(a));await ask(`<b>🏆 Permainan selesai</b><p>Pemenang dilihat dari aset (uang + nilai beli peternakan):</p><ol>${r.map(p=>`<li>${esc(p.n)}${p.out?" (bangkrut)":""}: ${fm(aset(p))}</li>`).join("")}</ol>`,["Tutup"]);$("#game").hidden=true;$("#setup").hidden=false}
+$("#go").onclick=()=>{const n=+$("#np").value;if(new Set([...Array(n).keys()].map(i=>$("#av"+i).value)).size<n){alert("Setiap pemain memilih avatar yang berbeda.");return}G={p:Array.from({length:n},(_,i)=>({n:$("#nm"+i).value.trim()||"Pemain "+(i+1),av:avs()[+$("#av"+i).value]||{},m:2e5,pos:0,lad:2,lap:0,f:{},out:false})),own:{},t:0,laps:+$("#lp").value,lg:[],dice:"",d:[1,1],deck:[]};$("#setup").hidden=true;$("#game").hidden=false;render()};
+$("#rs").onclick=()=>{$("#game").hidden=true;$("#setup").hidden=false};
+function edit(){AR=JSON.parse(JSON.stringify(bank.art||{t:[],p:[]}));AR.t=AR.t||[];AR.p=AR.p||[];const d=$("#ed");d.oncancel=null;d.innerHTML=`<b>Pengaturan soal (guru)</b><p class="mu">Ubah mata pelajaran dan soal. Tingkat 1–3 diberi waktu 3 menit, 4–5 diberi 5 menit. Data tersimpan di peramban ini.</p><label>Mata pelajaran / tema<input id="em" value="${esc(bank.mapel)}"></label><details><summary>Ilustrasi, nama petak, dan avatar tambahan</summary><p class="mu">Isi nama, emoji, atau unggah gambar (otomatis dikecilkan). Kosongkan untuk memakai bawaan. Pakai gambar buatan sendiri atau berlisensi bebas.</p><div id="at">${artRows()}</div><b>Avatar tambahan (muncul sebagai pilihan pemain)</b><div id="ap">${pawnRows()}</div></details><div id="er">${bank.soal.map(row).join("")}</div><div class="bt" style="justify-content:flex-start"><button class="g" id="ea">+ Tambah soal</button><button class="g" id="ej">JSON (salin/muat)</button></div><div id="jp" hidden><textarea id="jt" rows="7"></textarea><div class="bt"><button class="g" id="jl">Muat dari JSON</button></div></div><div class="bt"><button class="g" id="er0">Kembalikan contoh</button><button class="g" id="ex">Tutup</button><button id="es">Simpan</button></div>`;
+$("#ea").onclick=()=>$("#er").insertAdjacentHTML("beforeend",row({level:1,q:"",a:""}));$("#er").onclick=e=>{if(e.target.dataset.x!=null)e.target.closest(".rw").remove()};
+d.onchange=e=>{const i=e.target;if(i.type!="file"||!i.files[0])return;const r=i.closest(".ar");rz(i.files[0],u=>{const o=r.dataset.k!=null?(AR.t[+r.dataset.k]=AR.t[+r.dataset.k]||{}):(AR.p[+r.dataset.p]=AR.p[+r.dataset.p]||{});o.img=u;r.querySelector(".pv").innerHTML=`<img src="${u}"><button class="g" data-c>✕</button>`})};
+d.onclick=e=>{if(e.target.dataset.c!=null){const r=e.target.closest(".ar"),o=r.dataset.k!=null?AR.t[+r.dataset.k]:AR.p[+r.dataset.p];if(o)o.img="";r.querySelector(".pv").innerHTML=""}};
+$("#ej").onclick=()=>{$("#jp").hidden=false;const c=collect();$("#jt").value=JSON.stringify({mapel:c.mapel,soal:c.soal},null,1)};
+$("#jl").onclick=()=>{try{const b=JSON.parse($("#jt").value);if(!b||!Array.isArray(b.soal)||b.soal.some(s=>!s.q||!s.a))throw 0;bank={art:bank.art,mapel:b.mapel||"Tanpa judul",soal:b.soal.map(s=>({level:Math.min(5,Math.max(1,+s.level||1)),q:String(s.q),a:String(s.a)}))};edit()}catch(e){alert("Format JSON tidak sesuai. Setiap soal perlu level, q, dan a.")}};
+$("#er0").onclick=()=>{if(confirm("Kembalikan ke soal contoh?")){bank=JSON.parse(JSON.stringify(DEF));edit()}};
+$("#ex").onclick=()=>{d.close();head();applyArt()};$("#es").onclick=()=>{bank=collect();save();head();applyArt();pr();d.close();if(G&&!$("#game").hidden)render()};if(!d.open)d.showModal()}
+function row(s){return `<div class="rw"><select>${[1,2,3,4,5].map(n=>`<option${n==s.level?" selected":""}>${n}</option>`).join("")}</select><textarea rows="3" placeholder="Soal">${esc(s.q)}</textarea><input placeholder="Kunci jawaban" value="${esc(s.a)}"><button class="g" data-x>✕</button></div>`}
+function artRows(){return T.map((t,k)=>{const a=AR.t[k]||{};return `<div class="ar" data-k="${k}"><input class="an" placeholder="${esc(t.n0)}" value="${esc(a.n||"")}"><input class="ae" placeholder="${t.e0}" value="${esc(a.e||"")}" maxlength="4"><input type="file" accept="image/*"><span class="pv">${a.img?`<img src="${a.img}"><button class="g" data-c>✕</button>`:""}</span></div>`}).join("")}
+function pawnRows(){return [0,1,2,3].map(j=>{const a=AR.p[j]||{};return `<div class="ar" data-p="${j}"><span>Avatar ${j+1}</span><input class="ae" placeholder="●" value="${esc(a.e||"")}" maxlength="4"><input type="file" accept="image/*"><span class="pv">${a.img?`<img src="${a.img}"><button class="g" data-c>✕</button>`:""}</span></div>`}).join("")}
+function collect(){document.querySelectorAll("#at .ar").forEach(r=>{const k=+r.dataset.k;AR.t[k]=Object.assign(AR.t[k]||{},{n:r.querySelector(".an").value.trim(),e:r.querySelector(".ae").value.trim()})});document.querySelectorAll("#ap .ar").forEach(r=>{const j=+r.dataset.p;AR.p[j]=Object.assign(AR.p[j]||{},{e:r.querySelector(".ae").value.trim()})});return{art:AR,mapel:$("#em").value||"Tanpa judul",soal:[...document.querySelectorAll("#er .rw")].map(r=>({level:+r.querySelector("select").value,q:r.querySelector("textarea").value.trim(),a:r.querySelector("input").value.trim()})).filter(s=>s.q&&s.a)}}
+const AV=["🧑‍🌾","👩‍🌾","🐶","🐱","🦊","🐼","🐸","🦁","🐯","🐵","🐰","🐻"];
+function avs(){const l=AV.map(e=>({e}));((bank.art&&bank.art.p)||[]).forEach(a=>{if(a&&(a.img||a.e))l.push(a.img?{img:a.img}:{e:a.e})});return l}
+function pr(){const n=+$("#np").value,l=avs();$("#pr").innerHTML=Array.from({length:n},(_,i)=>`<div class="ar2"><input id="nm${i}" value="Pemain ${i+1}" maxlength="16"><select id="av${i}">${l.map((a,k)=>`<option value="${k}"${k==i?" selected":""}>${a.img?"🖼 Gambar "+(k-AV.length+1):a.e}</option>`).join("")}</select></div>`).join("")}
+const av=p=>p.av&&p.av.img?`<img src="${p.av.img}" alt="" style="height:1.2em;vertical-align:middle">`:(p.av&&p.av.e)||"●";
+$("#gu").onclick=edit;$("#np").onchange=pr;pr();
+</script></body></html>
