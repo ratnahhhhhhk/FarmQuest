@@ -91,6 +91,9 @@ body:has(#game:not([hidden])) #snd{position:fixed;left:10px;bottom:44px;z-index:
 #ct .kp{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:60cqw;background:#ffffffd9;border:.5cqw solid #5a3300;border-radius:3cqw;padding:1.5cqw;display:flex;flex-direction:column;align-items:center;gap:1cqh;font-size:clamp(11px,2.4vw,15px);line-height:1.2}
 #ct .kp button{width:70%}
 #ct #lg{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5cqw;width:56cqw;max-height:15cqw;background:#ffffffe8;border-radius:1.5cqw;padding:.8cqw;font-size:max(7px,1.9cqw);text-align:left;display:block}
+#tur{position:fixed;z-index:2147483000;max-width:min(300px,calc(100vw - 24px));background:#fff;color:#1d2b2a;border:3px solid #e8832a;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0006;font-size:14px;line-height:1.35}
+#tur .bt{margin-top:8px;display:flex;gap:6px;justify-content:space-between;align-items:center}#tur small{color:#6b756f}#tur button{font-size:13px;padding:.3rem .7rem}
+.tur-on{outline:4px solid #e8832a!important;outline-offset:3px;border-radius:8px;position:relative;z-index:2147482000}
 </style></head><body><div class="w">
 <button class="g" id="snd" type="button">🔊 Suara</button><h1>🐄 FarmQuest Digital <span class="mu">prototipe</span></h1>
 <div id="mp" class="mu"></div>
@@ -99,7 +102,7 @@ body:has(#game:not([hidden])) #snd{position:fixed;left:10px;bottom:44px;z-index:
  <p><label>Jumlah pemain <select id="np"><option>2</option><option>3</option><option>4</option></select></label></p><p class="mu">Tulis nama dan pilih avatar masing-masing pemain:</p><div id="pr"></div>
  <p><label>Jumlah putaran (permainan selesai saat ada yang melewati START sebanyak ini) <select id="lp"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></p>
  <p><label>Batas waktu bermain <select id="bw"><option value="0">Tanpa batas</option><option value="15">15 menit</option><option value="30">30 menit</option><option value="45">45 menit</option><option value="60">60 menit</option><option value="90">90 menit</option></select></label></p>
- <div class="bt" style="justify-content:flex-start"><button id="lanjut" type="button" hidden></button><button id="go">Mulai permainan baru</button><button class="g" id="bat" type="button">📖 Aturan permainan</button><button class="g" id="unduh" type="button" hidden>📋 Rekap terakhir</button><button class="g" id="gu">Atur soal</button></div>
+ <div class="bt" style="justify-content:flex-start"><button id="lanjut" type="button" hidden></button><button id="go">Mulai permainan baru</button><button class="g" id="bat" type="button">📖 Aturan permainan</button><button class="g" id="unduh" type="button" hidden>📋 Rekap terakhir</button><button class="g" id="gu">Atur soal</button><button class="g" id="pd" type="button">❓ Panduan menu</button><button class="g" id="rst" type="button">🔄 Reset</button></div>
 </div>
 <div id="game" hidden><div id="jam" class="mu"></div><div id="bd"></div><div class="pl" id="pl"></div><div id="ctl"><p class="mu">Kartu tantangan dinilai otomatis oleh game.</p><button class="g" id="bat2" type="button">📖 Aturan</button> <button class="g" id="unduh2" type="button">📋 Lihat rekap</button> <button class="g" id="rs">💾 Simpan &amp; keluar</button> <button class="g" id="fs" type="button" hidden>⛶ Layar penuh</button></div><p id="rot" class="mu">↻ Putar ponsel ke posisi landscape (mendatar) agar papan lebih besar dan data pemain terlihat di samping.</p></div>
 <footer class="mu" style="text-align:center;margin-top:16px">Kurniati MA, dkk. 2026. Development of FarmQuest Digital as a Web-Based Interactive Learning Media for Contextual Mathematics Learning.</footer>
@@ -411,7 +414,7 @@ const DEF={
   },
   {
    "level": 4,
-   "q": "🧠 Umur Mama Amel 4 kali umur anaknya, Maria. Jumlah umur mereka 45 tahun. Berapa umur Mama Amel?",
+   "q": "🧠 Umur Mama Ance 4 kali umur anaknya, Maria. Jumlah umur mereka 45 tahun. Berapa umur Mama Ance?",
    "a": "36 tahun",
    "alt": [
     "36",
@@ -596,6 +599,16 @@ return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="v
 function lihatRekap(){return new Promise(selesai=>{if(!REKAP)return selesai();const d=$("#rk"),f=$("#rkf");f.srcdoc=laporan();$("#rkx").onclick=()=>d.close();d.onclose=()=>selesai();d.showModal()})}
 function unduh(){const u=URL.createObjectURL(new Blob([laporan()],{type:"text/html;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="rekap-farmquest-"+new Date().toLocaleDateString("sv-SE")+".html";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("#rkp").onclick=()=>{const w=$("#rkf").contentWindow;w.focus();w.print()};$("#rku").onclick=unduh;
+const TUR=[["#np","Jumlah pemain","Isikan jumlah pemain pada kolom ini (2 sampai 4 pemain)."],["#pr","Nama dan avatar","Tulis nama dan pilih avatar setiap pemain. Nama dan avatar tiap pemain harus berbeda."],["#lp","Jumlah putaran","Diskusikan jumlah putaran yang disepakati. Permainan selesai saat ada pemain yang melewati START sebanyak itu."],["#bw","Batas waktu bermain","Sepakati batas waktu bermain, atau pilih Tanpa batas. Jika waktu habis, putaran giliran yang berjalan diselesaikan."],["#bat","Aturan permainan","Baca aturan permainan sebelum mulai."],["#go","Mulai","Setelah semua sudah disepakati, tekan tombol ini untuk memulai permainan baru."],["#gu","Atur soal","Khusus guru: ubah soal, kunci, jawaban lain yang diterima, dan pembahasan."],["#rst","Reset","Menghapus permainan tersimpan dan rekap lama di perangkat ini."]];
+let turI=-1;function turTutup(simpanSelesai){document.querySelectorAll(".tur-on").forEach(e=>e.classList.remove("tur-on"));const t=$("#tur");if(t)t.remove();turI=-1;if(simpanSelesai){try{localStorage.setItem("fqTur","1")}catch(e){}}}
+function turBuka(i){document.querySelectorAll(".tur-on").forEach(e=>e.classList.remove("tur-on"));let t=$("#tur");if(!t){t=document.createElement("div");t.id="tur";t.setAttribute("role","dialog");t.setAttribute("aria-label","Panduan menu");document.body.appendChild(t)}
+while(i<TUR.length&&(!$(TUR[i][0])||$(TUR[i][0]).hidden))i++;if(i>=TUR.length)return turTutup(true);turI=i;const [sel,jd,tx]=TUR[i],el=$(sel);el.classList.add("tur-on");el.scrollIntoView({block:"center",behavior:"smooth"});
+t.innerHTML=`<b>${jd}</b><div>${tx}</div><div class="bt"><small>${i+1} / ${TUR.length}</small><span><button class="g" id="tlw" type="button">Lewati</button> <button id="tln" type="button">${i==TUR.length-1?"Selesai":"Lanjut"}</button></span></div>`;
+$("#tlw").onclick=()=>turTutup(true);$("#tln").onclick=()=>turBuka(i+1);
+setTimeout(()=>{const r=el.getBoundingClientRect(),h=t.offsetHeight,w=t.offsetWidth;let y=r.bottom+12;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-12);let x=Math.min(Math.max(12,r.left),innerWidth-w-12);t.style.top=y+"px";t.style.left=x+"px"},350)}
+$("#pd").onclick=()=>{if($("#setup").hidden)return;turBuka(0)};
+$("#rst").onclick=async()=>{turTutup(false);if(await ask("<b>Reset data di perangkat ini?</b><p>Permainan yang tersimpan dan rekap permainan terakhir akan dihapus. Bank soal buatan guru tidak ikut terhapus.</p>",["Ya, reset","Batal"]))return;try{localStorage.removeItem("fqGame");localStorage.removeItem("fqRiw")}catch(e){}REKAP=null;G=null;$("#np").value="2";$("#lp").value="3";$("#bw").value="0";pr();menu()};
+try{if(!localStorage.getItem("fqTur"))setTimeout(()=>{if(!$("#setup").hidden)turBuka(0)},700)}catch(e){}
 $("#lanjut").onclick=lanjutkan;$("#unduh").onclick=$("#unduh2").onclick=lihatRekap;menu();
 $("#go").onclick=async()=>{if(baca("fqGame")&&await ask("<b>Mulai permainan baru?</b><p>Permainan yang tersimpan dan rekapnya akan dihapus.</p>",["Ya, mulai baru","Batal"]))return;const n=+$("#np").value;if(new Set([...Array(n).keys()].map(i=>$("#av"+i).value)).size<n){ask("<p>Setiap pemain harus memilih avatar yang berbeda.</p>",["OK"]);return}if(new Set([...Array(n).keys()].map(i=>$("#nm"+i).value.trim()||"Pemain "+(i+1))).size<n){ask("<p>Nama setiap pemain harus berbeda.</p>",["OK"]);return}G={p:Array.from({length:n},(_,i)=>({n:$("#nm"+i).value.trim()||"Pemain "+(i+1),av:avs()[+$("#av"+i).value]||{},m:2e5,lihat:2e5,pos:0,lad:1,lap:0,f:{},out:false})),own:{},t:0,laps:+$("#lp").value,lg:[],dice:"",d:[1,1],deck:[],id:Date.now(),dur:0,batas:+$("#bw").value};REKAP={id:G.id,mulai:new Date().toLocaleString("id-ID"),pemain:G.p.map(p=>p.n),riw:[],dur:0};tulis("fqRiw",REKAP);$("#setup").hidden=true;$("#game").hidden=false;render();tampilJam();simpan()};
 $("#rs").onclick=()=>{const g=baca("fqGame");if(g&&g.id===G.id){g.dur=G.dur;tulis("fqGame",g);simpanRekap()}else if(!G.tamat){if(!confirm("Penyimpanan tidak tersedia di peramban ini. Keluar tanpa menyimpan?"))return}menu()};
